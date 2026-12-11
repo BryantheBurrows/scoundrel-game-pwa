@@ -1,0 +1,3 @@
+# Not part of the web game: tests and the unused development match server
+*.test.js
+server.js

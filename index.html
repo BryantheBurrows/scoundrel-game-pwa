@@ -1,13 +1,149 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React + TS</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e2924">
+  <meta name="description" content="Explore a card-based dungeon or face the Warden in Dungeon Duel and Cursed Rooms.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Scoundrel | Dungeon Card Game">
+  <meta property="og:description" content="Explore a card-based dungeon or face the Warden in Dungeon Duel and Cursed Rooms.">
+  <title>Scoundrel | Dungeon Card Game</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=MedievalSharp&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="table.css">
+  <script defer src="game.js"></script>
+  <script defer src="replay.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="progress.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="locale.js"></script>
+  <script defer src="experience.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="multiplayer.js"></script>
+  <script defer src="demo-opponent.js"></script>
+  <script defer src="online.js"></script>
+  <script defer src="replay-ui.js"></script>
+  <script defer src="controller.js"></script>
+  <script defer src="effects.bundle.js"></script>
+  <script defer src="pwa.js"></script>
+</head>
+<body>
+  <noscript><p class="noscript-warning">JavaScript is required to play Scoundrel. Enable it and reload the page.</p></noscript>
+  <a class="skip-link" href="#solo-view">Skip to game</a>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Scoundrel home"><span class="brand-mark" aria-hidden="true">S<span>♠</span></span><span>SCOUNDREL<small>THE SOLITAIRE DUNGEON CRAWL</small></span></a>
+    <div class="top-actions"><button class="text-button" id="rules-open">How to play <span aria-hidden="true">↗</span></button><button class="text-button" id="progress-open">Progress</button><button class="text-button" id="replay-open">Replay</button><button class="text-button" id="settings-open">Settings</button><button class="new-game" id="new-game">New game <span aria-hidden="true">↻</span></button></div>
+  </header>
+
+  <nav class="mode-switch" aria-label="Game mode">
+    <button type="button" data-mode="solo" aria-pressed="true">Solo adventure</button>
+    <button type="button" data-mode="duel" aria-pressed="false">Dungeon Duel</button>
+    <button type="button" data-mode="cursed" aria-pressed="false">Cursed Rooms</button>
+  </nav>
+
+  <main class="layout" id="solo-view" tabindex="-1">
+    <aside class="sidebar" aria-label="Your adventure">
+      <div class="sidebar-heading"><span class="eyebrow">YOUR ADVENTURE</span><span class="tiny-star">✳</span></div>
+      <section class="health-section" aria-labelledby="health-label">
+        <div class="section-label" id="health-label"><span>VITALITY</span><span class="health-heart">♥</span></div>
+        <div class="health-line"><strong id="health">20</strong><span> / 20</span></div>
+        <div class="health-meter" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><span id="health-fill"></span></div>
+        <p id="health-caption">You're in good health.</p>
+      </section>
+      <section class="equipment" aria-labelledby="equipment-label">
+        <div class="section-label" id="equipment-label"><span>EQUIPPED WEAPON</span><span>♦</span></div>
+        <div id="weapon-slot" class="weapon-slot"><span class="weapon-icon">⚔</span><span><strong>Empty handed</strong><small>No weapon equipped</small></span></div>
+        <p id="weapon-caption">A good blade makes all the difference.</p>
+      </section>
+      <section class="journey" aria-labelledby="journey-label">
+        <div class="section-label" id="journey-label"><span>THE JOURNEY</span><span>✦</span></div>
+        <div class="journey-row"><span>Dungeon deck</span><strong id="deck-count">40 <small>cards</small></strong></div>
+        <div class="journey-row"><span>Current room</span><strong id="room-count">01</strong></div>
+        <div class="journey-row"><span>Potion used</span><strong id="potion-state">No</strong></div>
+      </section>
+      <div class="sidebar-footer"><span class="footer-ornament">✳</span><p>Fortune favors<br><em>the bold.</em></p><span>— AND THE PREPARED</span></div>
+    </aside>
+
+    <div class="game-area">
+      <div class="game-topline"><span><span class="live-dot"></span> SOLO ADVENTURE</span><div class="game-tools"><button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true">Battle sound <span aria-hidden="true">On</span></button><span>EST. MMXXIV <span class="topline-star">✳</span></span></div></div>
+      <div id="tutorial-guide" class="tutorial-guide" hidden><div><strong>First fight</strong><p id="tutorial-message" role="status" aria-live="polite"></p></div><button type="button" class="text-button" id="tutorial-dismiss">End guide</button></div>
+      <section class="room-section" aria-labelledby="room-title">
+        <div class="ambient-light" aria-hidden="true"></div>
+        <div class="room-heading"><div><div class="overline"><span>THE DUNGEON</span><i></i><span id="room-number">ROOM 01</span></div><h1 id="room-title">Enter the room</h1><p id="room-description">Four cards lie before you. Choose your encounters wisely.</p></div><div class="room-stamp" aria-hidden="true"><span>✳</span><small>NO.<br><b id="stamp-number">01</b></small></div></div>
+        <div class="room-meta"><span><span class="meta-diamond">◆</span> <span id="room-instruction">CHOOSE A CARD TO BEGIN</span></span><span id="encounter-count">0 / 3 ENCOUNTERS</span></div>
+        <div class="cards" id="cards" aria-label="Cards in the current room"></div>
+        <div class="room-bottom"><div class="room-note"><span>✦</span><p id="room-note">Face three cards, then venture onward.<br><small>One card will carry into the next room.</small></p></div><button id="advance" class="advance-button" disabled>Next room <span aria-hidden="true">→</span></button></div>
+      </section>
+
+      <section class="action-section" aria-labelledby="action-title">
+        <div class="action-heading"><div><span class="eyebrow">YOUR NEXT MOVE</span><h2 id="action-title">Make your choice<span>.</span></h2></div><span class="action-index">✳ &nbsp; THE ROOM IS YOURS</span></div>
+        <div id="action-content" class="action-content" aria-live="polite"></div>
+      </section>
+
+      <section class="log-section" aria-labelledby="log-title"><div class="log-heading"><div><span class="eyebrow">A RECORD OF YOUR DESCENT</span><h2 id="log-title">Adventure log<span>.</span></h2></div><span class="log-symbol">✷</span></div><ol id="log" class="log"></ol></section>
+      <footer class="page-footer"><span>SCOUNDREL &nbsp; / &nbsp; A GAME OF CHANCE & CHOICE</span><span>GOOD LUCK, ADVENTURER. &nbsp; ✦</span></footer>
+    </div>
+  </main>
+
+  <dialog id="welcome-dialog" aria-labelledby="welcome-title"><div class="dialog-inner"><span class="eyebrow">YOUR FIRST DESCENT</span><h2 id="welcome-title">Welcome to Scoundrel<span>.</span></h2><p class="dialog-intro">Choose a monster, then a weapon. Their values stay hidden until the fight.</p><div class="welcome-steps"><p><strong>01</strong> Choose your encounters.</p><p><strong>02</strong> Survive the battle.</p><p><strong>03</strong> Clear the dungeon.</p></div><div class="online-actions"><button class="primary-button" type="button" id="tutorial-start">Start guided fight</button><button class="secondary-button" type="button" id="welcome-start">Enter the dungeon</button><button class="secondary-button" type="button" id="welcome-rules">Read the rules</button></div></div></dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-inner"><div class="dialog-top"><span class="eyebrow">YOUR PREFERENCES</span><button class="close-button" type="button" data-close-dialog="settings-dialog" aria-label="Close settings">×</button></div><h2 id="settings-title">Settings<span>.</span></h2>
+    <div class="settings-list">
+      <label><span>Language</span><select id="setting-language"><option value="en">English</option><option value="es" lang="es">Español (partial)</option></select></label><p class="progress-note">Some game text remains in English.</p>
+      <label><span>Battle sound</span><input type="checkbox" id="setting-sound"></label>
+      <label><span>Ambient music</span><input type="checkbox" id="setting-music"></label>
+      <label><span>Volume <output id="volume-value" for="setting-volume">65%</output></span><input type="range" id="setting-volume" min="0" max="100" step="5"></label>
+      <label><span>Spoken boasts</span><input type="checkbox" id="setting-speech"></label>
+      <label><span>Reduce motion</span><input type="checkbox" id="setting-motion"></label>
+      <label><span>Larger text</span><input type="checkbox" id="setting-largeText"></label>
+      <label><span>Higher contrast</span><input type="checkbox" id="setting-highContrast"></label>
+      <label><span>Colorblind-friendly suits</span><input type="checkbox" id="setting-colorblind"></label>
+      <label><span>Gamepad controls</span><input type="checkbox" id="setting-gamepad"></label>
+      <label><span>Collect local usage counts</span><input type="checkbox" id="setting-analytics" aria-describedby="analytics-note"></label><p class="progress-note" id="analytics-note">Optional totals stay on this device and are never sent.</p>
+      <label><span>Graphics</span><select id="setting-graphics"><option value="full">Full effects</option><option value="low">Reduced effects</option></select></label>
+      <label><span>Solo difficulty</span><select id="setting-difficulty"><option value="normal">Normal</option><option value="challenging">Challenging</option></select></label><p class="progress-note">Difficulty applies to new solo adventures.</p>
+    </div>
+    <h3>Solo checkpoint</h3><div class="online-actions"><button class="secondary-button" type="button" id="save-checkpoint">Save checkpoint</button><button class="secondary-button" type="button" id="load-checkpoint">Load checkpoint</button><button class="secondary-button" type="button" id="tutorial-restart">Start guided fight</button></div><p id="checkpoint-message" class="progress-note" role="status" aria-live="polite"></p><button class="dialog-done" type="button" data-close-dialog="settings-dialog">Done</button></div></dialog>
+
+  <dialog id="progress-dialog" aria-labelledby="progress-title"><div class="dialog-inner"><div class="dialog-top"><span class="eyebrow">YOUR RECORD</span><button class="close-button" type="button" data-close-dialog="progress-dialog" aria-label="Close progress">×</button></div><h2 id="progress-title">Your progress<span>.</span></h2><p id="progress-rank" class="progress-note"></p><div class="progress-grid"><section aria-labelledby="achievement-title"><h3 id="achievement-title">Achievements</h3><ul id="achievement-list" class="progress-list"></ul></section><section aria-labelledby="scores-title"><h3 id="scores-title">Best solo scores</h3><ol id="scores-list" class="progress-list"></ol><p class="progress-note">Stored on this device.</p></section><section aria-labelledby="usage-title"><h3 id="usage-title">Local usage</h3><p id="usage-summary"></p><button class="secondary-button" type="button" id="usage-clear">Clear usage counts</button></section></div><button class="dialog-done" type="button" data-close-dialog="progress-dialog">Done</button></div></dialog>
+
+  <dialog id="replay-dialog" aria-labelledby="replay-title"><div class="dialog-inner"><div class="dialog-top"><span class="eyebrow">A RECORD OF YOUR DESCENT</span><button class="close-button" type="button" data-close-dialog="replay-dialog" aria-label="Close replay">×</button></div><h2 id="replay-title">Replay<span>.</span></h2><label class="replay-select">Adventure <select id="replay-source"><option value="current">Current adventure</option><option value="last">Last completed adventure</option></select></label><div id="replay-status" role="status" aria-live="polite"></div><p id="replay-state"></p><p id="replay-room"></p><div class="online-actions"><button class="secondary-button" type="button" id="replay-previous">Previous</button><button class="primary-button" type="button" id="replay-next">Next</button><button class="secondary-button" type="button" id="replay-highlight">Share highlight</button></div><details class="replay-sharing"><summary>Export or import a replay</summary><p class="progress-note">Replay data includes the shuffled deck and reveals hidden cards.</p><label for="replay-data">Replay data</label><textarea id="replay-data" rows="4"></textarea><div class="online-actions"><button class="secondary-button" type="button" id="replay-export">Prepare export</button><button class="secondary-button" type="button" id="replay-import">Load replay</button></div></details><button class="dialog-done" type="button" data-close-dialog="replay-dialog">Done</button></div></dialog>
+
+  <main id="online-view" class="online-layout" tabindex="-1" hidden>
+    <div class="online-topline"><span><span class="live-dot"></span> THE WARDEN · DEMO OPPONENT</span><button type="button" id="online-leave" class="text-button" hidden>Leave match <span aria-hidden="true">↗</span></button></div>
+    <section class="online-stage" aria-labelledby="online-title">
+      <div class="ambient-light" aria-hidden="true"></div>
+      <div class="online-stage-head"><div><span class="overline">THE DUNGEON <i></i> DEMO MATCH</span><h1 id="online-title">Dungeon Duel</h1><p id="online-subtitle"></p></div><div class="online-emblem" aria-hidden="true">♠ <span>vs</span> ♦</div></div>
+      <div id="online-score" class="online-score" hidden></div>
+      <div id="online-table"></div>
+    </section>
+    <section class="online-controls" aria-label="Match controls">
+      <div id="online-message" class="online-message" role="status" aria-live="polite"></div>
+      <div id="online-content"></div>
+    </section>
+  </main>
+
+  <dialog id="rules-dialog" aria-labelledby="rules-title"><div class="dialog-inner"><div class="dialog-top"><span class="eyebrow">THE FIELD GUIDE</span><button class="close-button" id="rules-close" aria-label="Close rules">×</button></div><h2 id="rules-title">How to play<span>.</span></h2><p class="dialog-intro">A dungeon, a deck, and one very brave adventurer.</p><div class="rules-grid"><div><span>01</span><h3>Enter the dungeon</h3><p>Begin with 20 health. Each new room has a weapon, a monster and a potion. When needed, copies of previously seen cards are added. After a fight, choose Next adventure to deal a fresh room; unplayed cards return to the dungeon. You can also face three cards to carry a remaining card into the next room. When the deck is empty, finish the cards in the final room.</p></div><div><span>02</span><h3>Face your foes</h3><p>Card values stay hidden until you choose a monster and a weapon and enter battle. The higher value wins; equal values draw. If the monster wins, you lose health equal to the difference. Jack, Queen, King and Ace count as 11, 12, 13 and 14.</p></div><div><span>03</span><h3>Choose your gear</h3><p>Choose a diamond from the room or your previously revealed equipped weapon. A room weapon replaces your old one. If no weapon is available, fight barehanded with a value of zero.</p></div><div><span>04</span><h3>Take a breath</h3><p>Hearts are potions. Their value is revealed when used. Use one per room to restore health, up to 20. Any other potion in that room is discarded without healing.</p></div><div><span>05</span><h3>Know when to run</h3><p>At the start of a room, you may avoid it, putting its cards at the bottom of the deck. You can't avoid two rooms in a row.</p></div><div><span>06</span><h3>See it through</h3><p>Clear the dungeon to win; your score is your remaining health. If your health reaches zero, your score is the negative sum of the undefeated monsters still in the dungeon. Next adventure starts a new game after a win or loss.</p></div></div><button class="dialog-done" id="rules-done">Back to the dungeon <span>→</span></button></div></dialog>
+  <dialog id="battle-dialog" class="battle-dialog" aria-labelledby="battle-title" aria-describedby="battle-result">
+    <div class="battle-inner">
+      <div class="ambient-light" aria-hidden="true"></div>
+      <div class="battle-heading"><span>THE DUNGEON</span><button id="battle-sound-toggle" class="sound-toggle" type="button" aria-pressed="true">Battle sound <span aria-hidden="true">On</span></button></div>
+      <h2 id="battle-title">The fight<span>.</span></h2>
+      <div class="battle-arena">
+        <div class="battle-fighter battle-weapon"><div class="battle-portrait"><img id="battle-weapon-image" alt=""><span id="battle-barehanded" hidden aria-hidden="true">⚔</span></div><span class="battle-label">YOUR WEAPON</span><strong id="battle-weapon-name"></strong></div>
+        <div class="battle-clash" aria-hidden="true">✦<span>VS</span>✦</div>
+        <div class="battle-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="battle-fighter battle-monster"><div class="battle-portrait"><img id="battle-monster-image" alt=""></div><span class="battle-label">YOUR FOE</span><strong id="battle-monster-name"></strong></div>
+        <span class="battle-death-mark" aria-hidden="true">&#9760;</span>
+      </div>
+      <div class="battle-outcome" role="status" aria-live="polite"><strong id="battle-status">The battle begins...</strong><p id="battle-result"></p></div>
+      <button id="battle-continue" class="battle-continue" hidden>Next adventure <span aria-hidden="true">→</span></button>
+    </div>
+  </dialog>
+</body>
 </html>

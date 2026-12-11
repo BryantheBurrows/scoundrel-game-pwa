@@ -1,0 +1,14 @@
+{
+  "name": "Scoundrel Dungeon Card Game",
+  "short_name": "Scoundrel",
+  "description": "A card-based dungeon crawl with three local game modes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f1e9",
+  "theme_color": "#1e2924",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
